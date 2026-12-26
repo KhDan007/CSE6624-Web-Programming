@@ -8,19 +8,22 @@
 const memoryFallback = {};
 
 function safeStorageGet(key) {
+  if (Object.prototype.hasOwnProperty.call(memoryFallback, key)) return memoryFallback[key];
   try {
     return window.localStorage.getItem(key);
-  } catch (err) {
-    return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+  } catch {
+    return null;
   }
 }
 
 function safeStorageSet(key, value) {
-  memoryFallback[key] = String(value);
   try {
-    window.localStorage.setItem(key, String(value));
-  } catch (err) {
-    // Fallback already stored in memoryFallback if storage quota or privacy blocks write
+    window.localStorage.setItem(key, value);
+    delete memoryFallback[key];
+    return true;
+  } catch {
+    memoryFallback[key] = value;
+    return false;
   }
 }
 
@@ -72,13 +75,13 @@ function initThemeToggle() {
 
   function applyTheme(isDark) {
     document.body.classList.toggle("dark-theme", isDark);
-    themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
     themeBtn.setAttribute("aria-pressed", String(isDark));
   }
 
   // Check saved theme on initial page load
   const savedTheme = safeStorageGet("satbayev-ladder-theme");
   applyTheme(savedTheme === "dark");
+  themeBtn.hidden = false;
 
   themeBtn.addEventListener("click", () => {
     const nextDark = !document.body.classList.contains("dark-theme");
@@ -96,6 +99,7 @@ function initLadderFilters() {
   const searchInput = document.getElementById("player-search");
   const filterBtns = document.querySelectorAll(".filter-btn");
   const cards = document.querySelectorAll(".ladder-card");
+  const status = document.getElementById("filter-status");
 
   if (!cards.length) return; // Exit safely if not on ladder.html
 
@@ -112,28 +116,14 @@ function initLadderFilters() {
       const matchesDiv = currentDivision === "all" || division === currentDivision;
       const matchesSearch = text.includes(searchQuery);
 
-      if (matchesDiv && matchesSearch) {
-        card.style.display = "flex";
-        matchCount++;
-      } else {
-        card.style.display = "none";
-      }
+      card.hidden = !(matchesDiv && matchesSearch);
+      if (!card.hidden) matchCount++;
     });
 
-    // Handle "no results found" helper message dynamically
-    let noResultsMsg = document.getElementById("no-results-msg");
-    const ladderGrid = document.getElementById("ladder-grid");
-
-    if (matchCount === 0) {
-      if (!noResultsMsg && ladderGrid) {
-        noResultsMsg = document.createElement("p");
-        noResultsMsg.id = "no-results-msg";
-        noResultsMsg.style.cssText = "grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 2rem;";
-        noResultsMsg.textContent = "No players match the selected filter or search term.";
-        ladderGrid.appendChild(noResultsMsg);
-      }
-    } else if (noResultsMsg) {
-      noResultsMsg.remove();
+    if (status) {
+      status.textContent = matchCount === 0
+        ? "No players match the selected filter or search term."
+        : `Showing ${matchCount} of ${cards.length} players.`;
     }
   }
 
@@ -169,7 +159,7 @@ function initLadderFilters() {
   const paramSearch = params.get("q");
 
   if (paramDiv) {
-    const targetBtn = document.querySelector(`.filter-btn[data-division="${paramDiv}"]`);
+    const targetBtn = [...filterBtns].find(button => button.dataset.division === paramDiv);
     if (targetBtn) {
       setActiveButton(targetBtn);
       currentDivision = paramDiv;
@@ -201,16 +191,20 @@ function initEloCalculator() {
 
   if (!ratingAInput || !ratingBInput) return; // Exit safely if not on ladder.html
 
-  function parseRating(inputEl) {
-    const parsed = parseFloat(inputEl.value);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1500;
-  }
-
   function calculateElo() {
-    const rA = parseRating(ratingAInput);
-    const rB = parseRating(ratingBInput);
+    const ratings = [ratingAInput, ratingBInput];
+    ratings.forEach(input => input.setAttribute("aria-invalid", String(!input.validity.valid)));
+    if (ratings.some(input => !input.validity.valid)) {
+      [resultProbA, resultProbB, deltaWin, deltaDraw, deltaLoss].forEach(output => {
+        if (output) output.textContent = "—";
+      });
+      return;
+    }
 
-    // FIDE expected score formulas
+    const rA = ratingAInput.valueAsNumber;
+    const rB = ratingBInput.valueAsNumber;
+
+    // Logistic expected score
     const expectedA = 1 / (1 + Math.pow(10, (rB - rA) / 400));
     const expectedB = 1 - expectedA;
 
@@ -248,36 +242,15 @@ function initChallengeQueue() {
   if (!form || !queueList) return; // Exit safely if not on challenge.html
 
   const STORAGE_KEY = "satbayev-ladder-challenges";
-  let keepSuccessBannerOnReset = false;
+  form.noValidate = true;
 
-  // Safely load array from localStorage (prevents corrupted JSON / non-array crash)
   function getStoredChallenges() {
-    const raw = safeStorageGet(STORAGE_KEY);
-    if (raw === null) return [];
     try {
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+      const parsed = JSON.parse(safeStorageGet(STORAGE_KEY));
+      return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === "object") : [];
+    } catch {
       return [];
     }
-  }
-
-  // Only pre-seed sample once when storage key does not exist yet (null)
-  if (safeStorageGet(STORAGE_KEY) === null) {
-    const sample = [
-      {
-        id: 101,
-        challenger: "Daniyal Khamzin",
-        email: "d.khamzin@satbayev.university",
-        division: "Premier",
-        opponent: "Arman Serikbay (Rung #2 · 2085)",
-        date: "2026-12-01 16:00",
-        timeControl: "Rapid 15+10",
-        notes: "Board 1 in Room GUK 302",
-        created: "16:30"
-      }
-    ];
-    safeStorageSet(STORAGE_KEY, JSON.stringify(sample));
   }
 
   // Escape HTML special characters before injecting text
@@ -310,8 +283,9 @@ function initChallengeQueue() {
           <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; overflow-wrap: anywhere;">
             ${escapeHtml(item.division)} &bull; ${escapeHtml(item.timeControl)} &bull; ${escapeHtml(item.date)}
           </div>
+          ${item.notes ? `<div class="queue-note">${escapeHtml(item.notes)}</div>` : ""}
         </div>
-        <button type="button" class="queue-del" data-index="${index}" aria-label="Remove challenge" title="Remove challenge">&times;</button>
+        <button type="button" class="queue-del" data-index="${index}" aria-label="Remove challenge for ${escapeHtml(item.challenger)}" title="Remove challenge">&times;</button>
       `;
       queueList.appendChild(li);
     });
@@ -328,6 +302,9 @@ function initChallengeQueue() {
       challenges.splice(index, 1);
       safeStorageSet(STORAGE_KEY, JSON.stringify(challenges));
       renderQueue();
+      const remainingButtons = queueList.querySelectorAll(".queue-del");
+      const nextFocus = remainingButtons[Math.min(index, remainingButtons.length - 1)] ?? clearBtn;
+      nextFocus?.focus();
     }
   });
 
@@ -339,80 +316,66 @@ function initChallengeQueue() {
     });
   }
 
-  // Clear field errors cleanly when user clicks "Clear Form"
-  form.addEventListener("reset", () => {
-    form.querySelectorAll(".field-error").forEach((el) => (el.textContent = ""));
-    if (!keepSuccessBannerOnReset && feedback) {
-      feedback.className = "form-feedback";
-      feedback.style.display = "none";
-      feedback.textContent = "";
-    }
-  });
-
-  // Form submission handler with client-side validation
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    // Reset previous error messages
-    form.querySelectorAll(".field-error").forEach((el) => (el.textContent = ""));
+  function clearValidation() {
+    form.querySelectorAll(".field-error").forEach(el => (el.textContent = ""));
+    form.querySelectorAll("[aria-invalid]").forEach(input => input.removeAttribute("aria-invalid"));
     if (feedback) {
       feedback.className = "form-feedback";
-      feedback.style.display = "none";
+      feedback.textContent = "";
     }
+  }
 
-    let isValid = true;
+  form.addEventListener("reset", clearValidation);
 
-    // 1. Challenger Name validation
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearValidation();
+
     const nameInput = document.getElementById("challenger-name");
-    const nameVal = nameInput.value.trim();
-    if (nameVal.length < 3) {
-      document.getElementById("name-error").textContent = "Please enter your full name (minimum 3 characters).";
-      isValid = false;
-    }
-
-    // 2. Email validation
     const emailInput = document.getElementById("challenger-email");
-    const emailVal = emailInput.value.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(emailVal)) {
-      document.getElementById("email-error").textContent = "Please enter a valid email address.";
-      isValid = false;
-    }
-
-    // 3. Division select
     const divSelect = document.getElementById("challenger-division");
-    if (!divSelect.value) {
-      document.getElementById("division-error").textContent = "Please select your current ladder division.";
-      isValid = false;
-    }
-
-    // 4. Opponent select
     const oppSelect = document.getElementById("opponent-select");
-    if (!oppSelect.value) {
-      document.getElementById("opponent-error").textContent = "Please pick a target opponent.";
-      isValid = false;
-    }
-
-    // 5. Match date validation
     const dateInput = document.getElementById("match-date");
-    if (!dateInput.value) {
-      document.getElementById("date-error").textContent = "Please specify a proposed match date and time.";
-      isValid = false;
-    }
-
-    // 6. Agreement checkbox
     const agreeCheck = document.getElementById("rules-agree");
-    if (!agreeCheck.checked) {
-      document.getElementById("agree-error").textContent = "You must agree to the 3-rung limit and touch-move rules.";
-      isValid = false;
+
+    const nameVal = nameInput.value.trim();
+    const emailVal = emailInput.value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let firstInvalid = null;
+
+    function reportError(input, message) {
+      input.setAttribute("aria-invalid", "true");
+      document.getElementById(input.getAttribute("aria-describedby")).textContent = message;
+      firstInvalid ??= input;
     }
 
-    if (!isValid) {
+    if (nameVal.length < nameInput.minLength) {
+      reportError(nameInput, `Please enter your full name (at least ${nameInput.minLength} characters).`);
+    }
+    if (!emailPattern.test(emailVal)) {
+      reportError(emailInput, "Please enter a valid email address.");
+    }
+    if (!divSelect.value) {
+      reportError(divSelect, "Please select your current ladder division.");
+    }
+    if (!oppSelect.value) {
+      reportError(oppSelect, "Please pick a target opponent.");
+    }
+    if (!dateInput.value) {
+      reportError(dateInput, "Please specify a proposed match date and time.");
+    } else if (new Date(dateInput.value).getTime() <= Date.now()) {
+      reportError(dateInput, "Please choose a match date and time in the future.");
+    }
+    if (!agreeCheck.checked) {
+      reportError(agreeCheck, "Please confirm the rung and touch-move rules.");
+    }
+
+    if (firstInvalid) {
       if (feedback) {
-        feedback.textContent = "Please correct the highlighted errors before submitting.";
+        feedback.textContent = "Please correct the highlighted fields before submitting.";
         feedback.classList.add("error");
-        feedback.style.display = "block";
       }
+      firstInvalid.focus();
       return;
     }
 
@@ -420,32 +383,25 @@ function initChallengeQueue() {
     const newChallenge = {
       id: Date.now(),
       challenger: nameVal,
-      email: emailVal,
       division: divSelect.value,
       opponent: oppSelect.value,
       date: dateInput.value.replace("T", " "),
       timeControl: document.getElementById("time-control").value,
-      notes: document.getElementById("match-notes").value.trim(),
-      created: new Date().toLocaleTimeString()
+      notes: document.getElementById("match-notes").value.trim()
     };
 
     // Save to localStorage
     const challenges = getStoredChallenges();
     challenges.unshift(newChallenge);
-    safeStorageSet(STORAGE_KEY, JSON.stringify(challenges));
-
-    // Show positive feedback
-    if (feedback) {
-      feedback.textContent = `Challenge saved in this browser for ${newChallenge.opponent}. No message was sent.`;
-      feedback.classList.add("success");
-      feedback.style.display = "block";
-    }
-
-    // Re-render queue and reset form inputs while keeping success banner visible
+    const savedPersistently = safeStorageSet(STORAGE_KEY, JSON.stringify(challenges));
     renderQueue();
-    keepSuccessBannerOnReset = true;
     form.reset();
-    keepSuccessBannerOnReset = false;
+
+    if (feedback) {
+      const location = savedPersistently ? "in this browser" : "for this visit only";
+      feedback.textContent = `Challenge saved ${location} for ${newChallenge.opponent}.`;
+      feedback.classList.add("success");
+    }
   });
 
   // Initial render on page load

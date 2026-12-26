@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Satbayev Chess Ladder — Challenge Match</title>
+  <link rel="icon" href="assets/club-icon.png" />
   <link rel="stylesheet" href="css/styles.css" />
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <!-- Header Landmark with Shared Navigation -->
   <header class="site-header">
     <div class="nav-container">
@@ -27,41 +29,41 @@
           <ul class="nav-list">
             <li><a href="index.html" class="nav-link">Home</a></li>
             <li><a href="ladder.html" class="nav-link">Ladder Board</a></li>
-            <li><a href="challenge.html" class="nav-link active">Challenge Match</a></li>
+            <li><a href="challenge.html" class="nav-link active" aria-current="page">Challenge Match</a></li>
             <li><a href="rules.html" class="nav-link">Bylaws & FAQ</a></li>
           </ul>
         </nav>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">🌙 Dark</button>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false" hidden>Dark theme</button>
       </div>
     </div>
   </header>
 
-  <main class="page-container">
+  <main id="main-content" class="page-container" tabindex="-1">
     <div class="section-heading">
       <h1 class="page-title">Record a Ladder Challenge</h1>
-      <p class="page-subtitle">This demo saves challenges in your browser only. It does not send them to another player.</p>
+      <p class="page-subtitle">Use the match slip to record a proposed game locally in this browser.</p>
     </div>
 
     <!-- 2-column layout: Form (1.2fr) vs Queue/Checklist (1fr) -->
     <div class="form-layout-grid">
       <!-- Challenge Form Card -->
       <section class="form-card">
-        <h2 style="font-size: 1.4rem; color: var(--primary); margin-bottom: 0.5rem;">Match Slip Form</h2>
+        <h2 style="font-size: 1.4rem; color: var(--primary-ink); margin-bottom: 0.5rem;">Match Slip Form</h2>
         <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
           Please complete all required fields. In this example club, players should challenge someone up to 3 rungs above them; the form relies on your confirmation.
         </p>
 
-        <form id="challenge-form" novalidate>
+        <form id="challenge-form">
           <div class="form-row">
             <div class="form-group">
               <label for="challenger-name">Your Full Name *</label>
-              <input type="text" id="challenger-name" aria-describedby="name-error" placeholder="e.g. Daniyal Khamzin" required minlength="3" />
+              <input type="text" id="challenger-name" autocomplete="name" aria-describedby="name-error" placeholder="e.g. Daniyal Khamzin" required minlength="3" />
               <small class="field-error" id="name-error"></small>
             </div>
 
             <div class="form-group">
               <label for="challenger-email">University / Personal Email *</label>
-              <input type="email" id="challenger-email" aria-describedby="email-error" placeholder="e.g. d.khamzin@satbayev.university" required />
+              <input type="email" id="challenger-email" autocomplete="email" aria-describedby="email-error" placeholder="e.g. player@example.com" required />
               <small class="field-error" id="email-error"></small>
             </div>
           </div>
@@ -71,9 +73,9 @@
               <label for="challenger-division">Your Division *</label>
               <select id="challenger-division" aria-describedby="division-error" required>
                 <option value="">-- Select Division --</option>
-                <option value="Premier">Premier Division (2000+ Elo)</option>
-                <option value="Rapid">Rapid Division (1800-1999 Elo)</option>
-                <option value="Rising Star">Rising Star Division (&lt;1800 Elo)</option>
+                <option value="Premier">Premier (2000+)</option>
+                <option value="Rapid">Rapid (1800–1999)</option>
+                <option value="Rising Star">Rising Star (&lt;1800)</option>
               </select>
               <small class="field-error" id="division-error"></small>
             </div>
@@ -82,12 +84,12 @@
               <label for="opponent-select">Target Opponent (Rung) *</label>
               <select id="opponent-select" aria-describedby="opponent-error" required>
                 <option value="">-- Choose Opponent --</option>
-                <option value="Khamzin Daniyal (Rung #1 · 2140)">Khamzin Daniyal (Rung #1 · 2140)</option>
-                <option value="Arman Serikbay (Rung #2 · 2085)">Arman Serikbay (Rung #2 · 2085)</option>
-                <option value="Nursultan Bolat (Rung #3 · 1950)">Nursultan Bolat (Rung #3 · 1950)</option>
-                <option value="Ilyas Kuanysh (Rung #4 · 1880)">Ilyas Kuanysh (Rung #4 · 1880)</option>
-                <option value="Temirlan Aliyev (Rung #5 · 1740)">Temirlan Aliyev (Rung #5 · 1740)</option>
-                <option value="Madina Saparova (Rung #6 · 1690)">Madina Saparova (Rung #6 · 1690)</option>
+                <option value="Khamzin Daniyal (Rung #1 · 2140)">Khamzin Daniyal (Rung #1)</option>
+                <option value="Arman Serikbay (Rung #2 · 2085)">Arman Serikbay (Rung #2)</option>
+                <option value="Nursultan Bolat (Rung #3 · 1950)">Nursultan Bolat (Rung #3)</option>
+                <option value="Ilyas Kuanysh (Rung #4 · 1880)">Ilyas Kuanysh (Rung #4)</option>
+                <option value="Temirlan Aliyev (Rung #5 · 1740)">Temirlan Aliyev (Rung #5)</option>
+                <option value="Madina Saparova (Rung #6 · 1690)">Madina Saparova (Rung #6)</option>
               </select>
               <small class="field-error" id="opponent-error"></small>
             </div>
@@ -103,22 +105,22 @@
             <div class="form-group">
               <label for="time-control">Time Control Format</label>
               <select id="time-control">
-                <option value="Rapid 15+10">Official Club Rapid (15 min + 10s increment)</option>
-                <option value="Blitz 5+3">Blitz Derby (5 min + 3s increment)</option>
-                <option value="Classical 60+30">Classical Ladder Match (60 min + 30s)</option>
+                <option value="Rapid 15+10">Rapid 15+10</option>
+                <option value="Blitz 5+3">Blitz 5+3</option>
+                <option value="Classical 60+30">Classical 60+30</option>
               </select>
             </div>
           </div>
 
           <div class="form-group">
             <label for="match-notes">Match Notes / Venue Preference (Optional)</label>
-            <textarea id="match-notes" rows="3" placeholder="e.g. Satbayev GUK room 302 or Lichess verified room"></textarea>
+            <textarea id="match-notes" rows="3" placeholder="e.g. Satbayev GUK Room 302"></textarea>
           </div>
 
           <div class="form-group" style="display: flex; gap: 0.5rem; align-items: flex-start;">
             <input type="checkbox" id="rules-agree" aria-describedby="agree-error" style="width: auto; margin-top: 0.25rem;" required />
             <label for="rules-agree" style="font-weight: normal; font-size: 0.88rem;">
-              I certify that I am within 3 rungs of my opponent and agree to standard FIDE touch-move arbitration rules. *
+              I confirm my opponent is one to three rungs above me, and I agree to the club’s touch-move rule. *
             </label>
           </div>
           <small class="field-error" id="agree-error" style="margin-top: -0.5rem; margin-bottom: 1rem;"></small>
@@ -129,8 +131,9 @@
           </div>
 
           <!-- Live JS feedback box -->
-          <div id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+          <div id="form-feedback" class="form-feedback" role="status"></div>
         </form>
+        <noscript><p>Enable JavaScript to validate and save a challenge.</p></noscript>
       </section>
 
       <!-- Sidebar: Active Queue & Checklist -->
@@ -138,11 +141,11 @@
         <!-- Persistent Challenge Queue -->
         <div class="queue-card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-            <h2 style="font-size: 1.25rem; color: var(--primary);">Pending Challenges Queue</h2>
+            <h2 style="font-size: 1.25rem; color: var(--primary-ink);">Pending Challenges Queue</h2>
             <button type="button" id="clear-queue-btn" class="queue-del" style="font-size: 0.8rem;">Clear All</button>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-            Saved on this device and retained across page refreshes.
+            This queue stays in your browser. No messages are sent.
           </p>
 
           <ul id="challenge-queue" class="queue-list" aria-live="polite">
@@ -152,12 +155,13 @@
 
         <!-- Club Quick Tips -->
         <div class="queue-card" style="margin-top: 1.5rem;">
-          <h3 style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.5rem;">Challenge Checklist</h3>
+          <h2 style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.5rem;">Challenge Checklist</h2>
           <ul style="padding-left: 1.2rem; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
             <li><strong>3-Rung Cap:</strong> You cannot challenge someone >3 spots above you.</li>
             <li><strong>48h Deadline:</strong> Defending player must respond within 48 hours.</li>
             <li><strong>Color Choice:</strong> Defender picks piece color for game 1.</li>
             <li><strong>Swap Rule:</strong> Challenger takes defender's rung on victory.</li>
+            <li><strong>Example club meetup:</strong> Saturdays at 16:00, Satbayev University, GUK Room 302, Almaty.</li>
           </ul>
         </div>
       </aside>

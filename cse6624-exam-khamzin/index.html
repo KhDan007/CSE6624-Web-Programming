@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Satbayev Chess Ladder — Home</title>
+  <link rel="icon" href="assets/club-icon.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/main.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <!-- Header Landmark with Shared Navigation -->
   <header class="site-header">
     <div class="nav-container">
@@ -24,28 +27,28 @@
       <div class="nav-right" id="site-menu">
         <nav class="main-nav" aria-label="Primary Navigation">
           <ul class="nav-list">
-            <li><a href="index.html" class="nav-link active">Home</a></li>
+            <li><a href="index.html" class="nav-link active" aria-current="page">Home</a></li>
             <li><a href="ladder.html" class="nav-link">Ladder Board</a></li>
             <li><a href="challenge.html" class="nav-link">Challenge Match</a></li>
             <li><a href="rules.html" class="nav-link">Bylaws & FAQ</a></li>
           </ul>
         </nav>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">🌙 Dark</button>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false" hidden>Dark theme</button>
       </div>
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- Hero Section -->
     <section class="hero-section">
       <div class="hero-content">
         <span class="hero-badge">Collegiate Arena · Season 2026–2027</span>
         <h1 class="hero-headline">Climb the Satbayev Online Chess Ladder</h1>
         <p class="hero-subtext">
-          Join Almaty's premier collegiate chess community. Play rated matches, defend your rank against campus peers, and qualify for the inter-university blitz finals.
+          A demo of a student chess club in Almaty. Explore the ladder, see how matchups are scored, and record a challenge to a campus rival.
         </p>
         <div class="hero-actions">
-          <a href="challenge.html" class="btn btn-primary">Issue Ladder Challenge</a>
+          <a href="challenge.html" class="btn btn-primary">Record a Challenge</a>
           <a href="ladder.html" class="btn btn-secondary">View Ladder Standings</a>
         </div>
       </div>
@@ -64,7 +67,7 @@
           <span class="card-badge">Competition</span>
           <h3 class="card-title">Example Elo Ratings</h3>
           <p class="card-text">Explore sample ratings and estimate expected scores with the Elo calculator.</p>
-          <div class="card-meta">Updated weekly on Saturday nights</div>
+          <div class="card-meta">Explore six sample player profiles</div>
         </article>
 
         <article class="feature-card">
@@ -78,7 +81,7 @@
           <span class="card-badge">Community</span>
           <h3 class="card-title">Weekly Campus Derbies</h3>
           <p class="card-text">Over-the-board Saturday blitz matches, opening preparation sessions, and post-game analysis in GUK Room 302.</p>
-          <div class="card-meta">Every Saturday 16:00 · Room GUK302</div>
+          <div class="card-meta">Every Saturday 16:00 · Room GUK 302</div>
         </article>
       </div>
     </section>
@@ -111,6 +114,5 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
 </body>
 </html>

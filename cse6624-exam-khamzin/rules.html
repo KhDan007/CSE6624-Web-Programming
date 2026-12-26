@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Satbayev Chess Ladder — Bylaws & FAQ</title>
+  <link rel="icon" href="assets/club-icon.png" />
   <link rel="stylesheet" href="css/styles.css" />
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <!-- Header Landmark with Shared Navigation -->
   <header class="site-header">
     <div class="nav-container">
@@ -28,15 +30,15 @@
             <li><a href="index.html" class="nav-link">Home</a></li>
             <li><a href="ladder.html" class="nav-link">Ladder Board</a></li>
             <li><a href="challenge.html" class="nav-link">Challenge Match</a></li>
-            <li><a href="rules.html" class="nav-link active">Bylaws & FAQ</a></li>
+            <li><a href="rules.html" class="nav-link active" aria-current="page">Bylaws & FAQ</a></li>
           </ul>
         </nav>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">🌙 Dark</button>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false" hidden>Dark theme</button>
       </div>
     </div>
   </header>
 
-  <main class="page-container">
+  <main id="main-content" class="page-container" tabindex="-1">
     <div class="section-heading">
       <h1 class="page-title">Ladder Bylaws &amp; Member FAQ</h1>
       <p class="page-subtitle">Example club rules, challenge etiquette, and interactive membership answers.</p>
@@ -97,7 +99,7 @@
     <section style="margin-top: 3.5rem;">
       <div class="section-heading" style="margin-bottom: 1.5rem; text-align: left;">
         <h2 style="font-size: 1.5rem;">Interactive Member FAQ</h2>
-        <p>Click any topic below to expand answers. State is toggled via accessible JavaScript.</p>
+        <p>Choose a question to see the answer.</p>
       </div>
 
       <div class="accordion" id="faq-accordion">
@@ -122,7 +124,7 @@
           </button>
           <div id="faq-ans-2" class="accordion-content">
             <p>
-              Yes! If both players cannot meet on campus, matches can be contested in the official Satbayev Chess Club team on Lichess. Both players must share their game PGN link in the challenge slip confirmation for Elo verification.
+              In this example club, players can agree to play online and include a game link in their match notes. Players share the link with each other separately.
             </p>
           </div>
         </div>
@@ -135,7 +137,7 @@
           </button>
           <div id="faq-ans-3" class="accordion-content">
             <p>
-              The calculator uses an illustrative K-factor of 20. You can preview an estimated rating shift and expected score using our interactive <a href="ladder.html#elo-calc" style="color: var(--primary); font-weight: 700;">Elo Calculator on the Ladder page</a>.
+              The calculator uses an illustrative K-factor of 20. You can preview an estimated rating shift and expected score using our interactive <a href="ladder.html#elo-calc" style="color: var(--primary-ink); font-weight: 700;">Elo Calculator on the Ladder page</a>.
             </p>
           </div>
         </div>
@@ -148,7 +150,7 @@
           </button>
           <div id="faq-ans-4" class="accordion-content">
             <p>
-              The top 8 ladder players at the end of the semester earn automatic entry into the Satbayev University Blitz Championship, with university trophies, official tournament chess sets, and department sports scholarship recommendation points.
+              In the example season, the top eight players qualify for an end-of-semester blitz playoff.
             </p>
           </div>
         </div>
@@ -159,7 +161,7 @@
     <section style="margin-top: 3.5rem;">
       <div class="section-heading" style="margin-bottom: 1.5rem; text-align: left;">
         <h2 style="font-size: 1.5rem;">Club Atmosphere &amp; Campus Equipment</h2>
-        <p>Our training room GUK 302 equipped with DGT digital clocks and weighted wooden boards.</p>
+        <p>Examples of tournament equipment and over-the-board play.</p>
       </div>
 
       <div class="cards-grid">
@@ -173,14 +175,14 @@
         <figure class="feature-card" style="padding: 1rem;">
           <img src="assets/board2.jpg" alt="Digital chess clock" style="border-radius: 8px; width: 100%; height: 200px; object-fit: cover;" />
           <figcaption style="margin-top: 0.75rem; font-size: 0.88rem; color: var(--text-muted);">
-            <strong>Competition Hall:</strong> Room GUK 302 equipped with DGT 2010 FIDE digital timers.
+            <strong>Digital clock:</strong> Example of a DGT 2010 timer used for timed matches.
           </figcaption>
         </figure>
 
         <figure class="feature-card" style="padding: 1rem;">
-          <img src="assets/board3.jpg" alt="Students playing chess at a tournament" style="border-radius: 8px; width: 100%; height: 200px; object-fit: cover;" />
+          <img src="assets/board3.jpg" alt="Students practicing chess before a tournament" style="border-radius: 8px; width: 100%; height: 200px; object-fit: cover;" />
           <figcaption style="margin-top: 0.75rem; font-size: 0.88rem; color: var(--text-muted);">
-            <strong>Saturday Blitz:</strong> Students competing in rapid derby rounds to earn ladder promotion.
+            <strong>Club practice:</strong> Catalina Foothills High School players preparing for a state tournament.
           </figcaption>
         </figure>
       </div>

@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Satbayev Chess Ladder — Ladder Standings & Elo Calculator</title>
+  <link rel="icon" href="assets/club-icon.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/main.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <!-- Header Landmark with Shared Navigation -->
   <header class="site-header">
     <div class="nav-container">
@@ -25,17 +28,17 @@
         <nav class="main-nav" aria-label="Primary Navigation">
           <ul class="nav-list">
             <li><a href="index.html" class="nav-link">Home</a></li>
-            <li><a href="ladder.html" class="nav-link active">Ladder Board</a></li>
+            <li><a href="ladder.html" class="nav-link active" aria-current="page">Ladder Board</a></li>
             <li><a href="challenge.html" class="nav-link">Challenge Match</a></li>
             <li><a href="rules.html" class="nav-link">Bylaws & FAQ</a></li>
           </ul>
         </nav>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">🌙 Dark</button>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false" hidden>Dark theme</button>
       </div>
     </div>
   </header>
 
-  <main class="page-container">
+  <main id="main-content" class="page-container" tabindex="-1">
     <div class="section-heading">
       <h1 class="page-title">Sample Ladder Standings & Rating Arena</h1>
       <p class="page-subtitle">Filter the sample players by division or calculate expected scores.</p>
@@ -53,6 +56,8 @@
         <button type="button" class="filter-btn" data-division="rising">Rising Star</button>
       </div>
     </div>
+
+    <p id="filter-status" class="filter-status" role="status">Showing all 6 players.</p>
 
     <!-- 6 Player Cards Grid (CSS Grid: repeat(3, 1fr) with data-division) -->
     <div class="cards-grid" id="ladder-grid">
@@ -121,35 +126,36 @@
     <section class="calculator-box" id="elo-calc">
       <h2>Interactive Elo Expected Score Calculator</h2>
       <p style="color: var(--text-muted); font-size: 0.95rem;">
-        Estimate expected score with the Elo formula: <code>E = 1 / (1 + 10^((Rb - Ra) / 400))</code> for a match. This is an illustrative model, not an official FIDE calculation.
+        Estimate expected score with the Elo formula: <code>E = 1 / (1 + 10^((Rb - Ra) / 400))</code> for a match. This simplified model uses a fixed K-factor of 20.
       </p>
 
+      <p id="rating-range">Enter whole-number ratings from 800 to 3200.</p>
       <div class="calc-grid">
         <div class="calc-field">
           <label for="calc-rating-a">Player A Rating (Elo)</label>
-          <input type="number" id="calc-rating-a" value="2140" min="800" max="3200" />
+          <input type="number" id="calc-rating-a" value="2140" min="800" max="3200" required aria-describedby="rating-range" />
         </div>
         <div class="calc-field">
           <label for="calc-rating-b">Player B Rating (Elo)</label>
-          <input type="number" id="calc-rating-b" value="1950" min="800" max="3200" />
+          <input type="number" id="calc-rating-b" value="1950" min="800" max="3200" required aria-describedby="rating-range" />
         </div>
       </div>
 
-      <p>Expected score includes the possibility of draws; it is not the probability of winning.</p>
-      <div class="calc-results" id="elo-results">
+      <p>Expected score counts a win as 1 point, a draw as ½ point, and a loss as 0.</p>
+      <div class="calc-results" id="elo-results" role="status">
         <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem;">
           <div>
-            <strong>Player A Expected Score:</strong> <span id="calc-prob-a" style="color: var(--primary); font-weight: 800; font-size: 1.1rem;">--</span>
+            <strong>Player A Expected Score:</strong> <span id="calc-prob-a" style="color: var(--primary-ink); font-weight: 800; font-size: 1.1rem;">--</span>
           </div>
           <div>
-            <strong>Player B Expected Score:</strong> <span id="calc-prob-b" style="color: var(--accent); font-weight: 800; font-size: 1.1rem;">--</span>
+            <strong>Player B Expected Score:</strong> <span id="calc-prob-b" style="color: var(--accent-ink); font-weight: 800; font-size: 1.1rem;">--</span>
           </div>
         </div>
         <div style="font-size: 0.88rem; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 0.5rem;">
-          <strong>Player A Rating Shift (K=20):</strong> 
-          Win: <span id="calc-delta-win" style="color: #38a169; font-weight: 700;">--</span> | 
-          Draw: <span id="calc-delta-draw" style="color: var(--primary); font-weight: 700;">--</span> | 
-          Loss: <span id="calc-delta-loss" style="color: #e53e3e; font-weight: 700;">--</span>
+          <strong>Player A Rating Shift (K=20):</strong>
+          Win: <span id="calc-delta-win" style="color: var(--accent-ink); font-weight: 700;">--</span> |
+          Draw: <span id="calc-delta-draw" style="color: var(--primary-ink); font-weight: 700;">--</span> |
+          Loss: <span id="calc-delta-loss" style="color: var(--error-ink); font-weight: 700;">--</span>
         </div>
       </div>
     </section>
@@ -167,6 +173,5 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
 </body>
 </html>
